@@ -1,0 +1,30 @@
+{
+  "usuarios": [
+    {
+      "usuario": "roberto.mendez",
+      "password": "sana2024",
+      "rol": "paciente",
+      "nombre": "Roberto Méndez",
+      "edad": 72,
+      "rh": "O+",
+      "alergias": [
+        "Penicilina"
+      ],
+      "direccion": "Zona Centro, Jalostotitlán, Jalisco",
+      "lat": 21.167,
+      "lon": -102.467
+    },
+    {
+      "usuario": "admin",
+      "password": "sana123",
+      "rol": "admin",
+      "nombre": "Central SANA EMS",
+      "edad": "",
+      "rh": "",
+      "alergias": [],
+      "direccion": "Central de Mando SANA",
+      "lat": 21.17,
+      "lon": -102.46
+    }
+  ]
+}

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SANA — Portal del Paciente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════
+       VARIABLES Y RESET
+    ══════════════════════════════════════ */
+    :root {
+      --azul-profundo: #0a0f1e;
+      --azul-medio: #0d1b3e;
+      --azul-card: #111d40;
+      --acento-cian: #00e5ff;
+      --acento-verde: #00ff9d;
+      --acento-rojo: #ff2d55;
+      --acento-ambar: #ffb300;
+      --texto-principal: #e8f4fd;
+      --texto-secundario: #7fa8cc;
+      --borde-sutil: rgba(0, 229, 255, 0.15);
+      --sombra-cian: 0 0 30px rgba(0, 229, 255, 0.2);
+      --font-display: 'Sora', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-display);
+      background-color: var(--azul-profundo);
+      color: var(--texto-principal);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fondo con malla de puntos */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 255, 157, 0.04) 0%, transparent 50%),
+        radial-gradient(rgba(0, 229, 255, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .contenedor {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    /* ══════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════ */
+    .header-sana {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 28px;
+      border-bottom: 1px solid var(--borde-sutil);
+      margin-bottom: 32px;
+    }
+
+    .logo-sana {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icono {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--acento-cian), var(--acento-verde));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: var(--sombra-cian);
+      animation: pulso-logo 3s ease-in-out infinite;
+    }
+
+    @keyframes pulso-logo {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 40px rgba(0, 229, 255, 0.6);
+      }
+    }
+
+    .logo-texto {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-texto span {
+      color: var(--acento-cian);
+    }
+
+    .logo-subtitulo {
+      font-size: 11px;
+      color: var(--texto-secundario);
+      font-family: var(--font-mono);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .indicador-conexion {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--texto-secundario);
+      transition: all 0.3s;
+      box-shadow: none;
+    }
+
+    .indicador-conexion.activo {
+      background: var(--acento-verde);
+      box-shadow: 0 0 10px rgba(0, 255, 157, 0.8);
+      animation: parpadeo 2s infinite;
+    }
+
+    .indicador-conexion.error {
+      background: var(--acento-rojo);
+    }
+
+    @keyframes parpadeo {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       PANEL DE LOGIN
+    ══════════════════════════════════════ */
+    .panel-card {
+      background: var(--azul-card);
+      border: 1px solid var(--borde-sutil);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+      animation: entrada 0.5s ease-out;
+    }
+
+    @keyframes entrada {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-titulo {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--texto-principal);
+    }
+
+    .panel-subtitulo {
+      font-size: 13px;
+      color: var(--texto-secundario);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .campo-grupo {
+      margin-bottom: 18px;
+    }
+
+    .campo-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--texto-secundario);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+    }
+
+    .campo-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--borde-sutil);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: var(--texto-principal);
+      font-family: var(--font-display);
+      font-size: 15px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .campo-input:focus {
+      border-color: var(--acento-cian);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
+    }
+
+    .campo-input::placeholder {
+      color: rgba(127, 168, 204, 0.5);
+    }
+
+    /* ══════════════════════════════════════
+       BOTONES
+    ══════════════════════════════════════ */
+    .btn-primario {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--acento-cian), #0099bb);
+      border: none;
+      border-radius: 12px;
+      color: var(--azul-profundo);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primario:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(0, 229, 255, 0.35);
+    }
+
+    .btn-primario:active {
+      transform: translateY(0);
+    }
+
+    .btn-primario:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-caida {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #ff6b35, #ff2d55);
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-caida:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 45, 85, 0.4);
+    }
+
+    .btn-cardiaco {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-cardiaco:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+    }
+
+    /* ══════════════════════════════════════
+       VITALES
+    ══════════════════════════════════════ */
+    .vitales-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .vital-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--borde-sutil);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .vital-label {
+      font-size: 11px;
+      color: var(--texto-secundario);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .valor-vital {
+      font-size: 28px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      transition: color 0.3s;
+    }
+
+    .valor-vital.normal {
+      color: var(--acento-verde);
+    }
+
+    .valor-vital.critico {
+      color: var(--acento-rojo);
+      animation: parpadeo 0.8s infinite;
+    }
+
+    .vital-unidad {
+      font-size: 12px;
+      color: var(--texto-secundario);
+      margin-top: 4px;
+    }
+
+    /* ══════════════════════════════════════
+       PANEL DE ALERTA DE MITIGACIÓN (Módulo A)
+    ══════════════════════════════════════ */
+    .panel-alerta-mitigacion {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 30, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+      animation: entrada 0.3s ease-out;
+    }
+
+    .alerta-contenido {
+      background: var(--azul-card);
+      border: 2px solid var(--acento-rojo);
+      border-radius: 24px;
+      padding: 40px 32px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(255, 45, 85, 0.3);
+    }
+
+    .alerta-icono {
+      font-size: 56px;
+      margin-bottom: 16px;
+      animation: shake 0.5s infinite;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-4px);
+      }
+
+      75% {
+        transform: translateX(4px);
+      }
+    }
+
+    .alerta-tipo {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--acento-rojo);
+      margin-bottom: 8px;
+    }
+
+    .alerta-descripcion {
+      font-size: 14px;
+      color: var(--texto-secundario);
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .contador-regresivo {
+      font-size: 72px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--acento-ambar);
+      line-height: 1;
+      margin-bottom: 8px;
+      text-shadow: 0 0 30px rgba(255, 179, 0, 0.5);
+    }
+
+    .contador-label {
+      font-size: 12px;
+      color: var(--texto-secundario);
+      margin-bottom: 20px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .barra-temporizador-contenedor {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 100px;
+      height: 8px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .barra-temporizador {
+      height: 100%;
+      width: 100%;
+      border-radius: 100px;
+      background: var(--acento-ambar);
+      transition: width 1s linear, background-color 0.3s;
+    }
+
+    .btn-estoy-bien {
+      width: 100%;
+      padding: 18px;
+      background: var(--acento-verde);
+      border: none;
+      border-radius: 14px;
+      color: var(--azul-profundo);
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-estoy-bien:hover {
+      transform: scale(1.03);
+      box-shadow: 0 10px 30px rgba(0, 255, 157, 0.4);
+    }
+
+    /* ══════════════════════════════════════
+       ESTADO ENVIADO
+    ══════════════════════════════════════ */
+    .estado-emergencia-enviada {
+      background: rgba(255, 45, 85, 0.1);
+      border: 1px solid rgba(255, 45, 85, 0.4);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--acento-rojo);
+      font-weight: 600;
+      text-align: center;
+      margin-top: 16px;
+      animation: entrada 0.3s ease-out;
+    }
+
+    /* ══════════════════════════════════════
+       NOTIFICACIONES
+    ══════════════════════════════════════ */
+    .notificacion {
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: opacity 0.4s;
+      max-width: 320px;
+    }
+
+    .notificacion-exito {
+      background: rgba(0, 255, 157, 0.15);
+      border: 1px solid var(--acento-verde);
+      color: var(--acento-verde);
+    }
+
+    .notificacion-error {
+      background: rgba(255, 45, 85, 0.15);
+      border: 1px solid var(--acento-rojo);
+      color: var(--acento-rojo);
+    }
+
+    .notificacion-info {
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid var(--acento-cian);
+      color: var(--acento-cian);
+    }
+
+    /* ══════════════════════════════════════
+       UTILIDADES
+    ══════════════════════════════════════ */
+    .oculto {
+      display: none !important;
+    }
+
+    .msg-error {
+      color: var(--acento-rojo);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .badge-dispositivo {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid var(--borde-sutil);
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: var(--acento-cian);
+    }
+
+    .separador {
+      height: 1px;
+      background: var(--borde-sutil);
+      margin: 20px 0;
+    }
+
+    .seccion-titulo {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--texto-secundario);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: var(--font-mono);
+      margin-bottom: 16px;
+    }
+
+    .info-usuario {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .nombre-usuario {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .ecg-line {
+      width: 100%;
+      height: 50px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .ecg-svg {
+      width: 100%;
+      height: 50px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="contenedor">
+
+    <!-- HEADER -->
+    <header class="header-sana">
+      <div class="logo-sana">
+        <div class="logo-icono"></div>
+        <div>
+          <div class="logo-texto">S<span>A</span>NA</div>
+          <div class="logo-subtitulo">Sistema de Monitoreo Crítico</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="indicadorConexion" class="indicador-conexion" title="Sin sesión"></div>
+        <span style="font-size:11px;color:var(--texto-secundario);font-family:var(--font-mono);">IoT</span>
+      </div>
+    </header>
+
+    <!-- ═══════════════ PANEL LOGIN ═══════════════ -->
+    <div id="panelLogin" class="panel-card">
+      <div class="panel-titulo">Acceso al Dispositivo</div>
+      <p class="panel-subtitulo">Ingresa tus credenciales para activar el monitoreo de signos vitales en tiempo real.
+      </p>
+
+      <div class="campo-grupo">
+        <label class="campo-label" for="inputUsuario">Usuario</label>
+        <input id="inputUsuario" class="campo-input" type="text" placeholder="roberto.mendez" autocomplete="username" />
+      </div>
+
+      <div class="campo-grupo">
+        <label class="campo-label" for="inputPassword">Contraseña</label>
+        <input id="inputPassword" class="campo-input" type="password" placeholder="••••••••"
+          autocomplete="current-password" onkeydown="if(event.key==='Enter') SANA.iniciarSesion()" />
+      </div>
+
+      <div id="msgError" class="oculto"></div>
+
+      <button id="btnLogin" class="btn-primario" onclick="SANA.iniciarSesion()">
+        Ingresar al Sistema
+      </button>
+
+      <div style="margin-top:16px;text-align:center;">
+        <span style="font-size:11px;color:var(--texto-secundario);font-family:var(--font-mono);">
+          Demo: roberto.mendez / sana2024
+        </span>
+      </div>
+    </div>
+
+    <!-- ═══════════════ PANEL PRINCIPAL (post-login) ═══════════════ -->
+    <div id="panelPrincipal" class="oculto">
+
+      <!-- Info del usuario -->
+      <div class="panel-card">
+        <div class="info-usuario">
+          <div>
+            <div class="seccion-titulo">Paciente Activo</div>
+            <div id="nombreUsuario" class="nombre-usuario">—</div>
+          </div>
+          <span class="badge-dispositivo">SANA-HW-001</span>
+        </div>
+
+        <!-- Línea ECG animada SVG -->
+        <div class="ecg-line">
+          <svg class="ecg-svg" viewBox="0 0 400 50" preserveAspectRatio="none">
+            <polyline id="ecgPolyline"
+              points="0,25 20,25 30,5 40,45 50,25 70,25 80,10 90,40 100,25 120,25 130,8 140,42 150,25 170,25 180,12 190,38 200,25 220,25 230,6 240,44 250,25 270,25 280,10 290,40 300,25 320,25 330,9 340,41 350,25 370,25 380,7 390,43 400,25"
+              fill="none" stroke="#00e5ff" stroke-width="2" opacity="0.8">
+              <animate attributeName="stroke-dasharray" values="400;0;400" dur="2s" repeatCount="indefinite" />
+            </polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Signos vitales -->
+      <div class="panel-card">
+        <div class="seccion-titulo">Signos Vitales en Tiempo Real</div>
+        <div class="vitales-grid">
+          <div class="vital-card">
+            <div class="vital-label">Frecuencia Cardíaca</div>
+            <div id="valorBPM" class="valor-vital normal">72</div>
+            <div class="vital-unidad">BPM</div>
+          </div>
+          <div class="vital-card">
+            <div class="vital-label">Acelerómetro</div>
+            <div id="valorG" class="valor-vital normal">1.0</div>
+            <div class="vital-unidad">G-Force</div>
+          </div>
+        </div>
+        <div id="estadoVital"
+          style="font-size:12px;color:var(--acento-verde);font-family:var(--font-mono);text-align:center;">● MONITOREO
+          ACTIVO</div>
+      </div>
+
+      <!-- Simulación de hardware crítico -->
+      <div class="panel-card">
+        <div class="seccion-titulo">Simular Telemetría de Hardware</div>
+        <p style="font-size:13px;color:var(--texto-secundario);margin-bottom:20px;line-height:1.6;">
+          Presiona un botón para simular una lectura crítica del sensor. El temporizador de mitigación de 10 segundos se
+          activará.
+        </p>
+        <button class="btn-caida" onclick="SANA.simularCaida()">
+          Simular Caída Detectada <span style="font-family:var(--font-mono);font-size:13px;">&gt;4G</span>
+        </button>
+        <button class="btn-cardiaco" onclick="SANA.simularProblemaCardiaco()">
+          Simular Ritmo Anómalo <span style="font-family:var(--font-mono);font-size:13px;">&lt;45 BPM</span>
+        </button>
+
+        <div id="estadoEnvioAlerta" class="oculto"></div>
+      </div>
+
+    </div>
+
+  </div><!-- /contenedor -->
+
+  <!-- ═══════════════ PANEL DE ALERTA DE MITIGACIÓN (Módulo A) ═══════════════ -->
+  <div id="panelAlertaMitigacion" class="panel-alerta-mitigacion oculto">
+    <div class="alerta-contenido">
+      <div class="alerta-icono"></div>
+      <div id="tipoAlertaTexto" class="alerta-tipo">EVENTO CRÍTICO DETECTADO</div>
+      <p class="alerta-descripcion">
+        Si te encuentras bien, presiona el botón antes de que termine el conteo.<br>
+        De lo contrario, se notificará automáticamente a la central de emergencias.
+      </p>
+
+      <div class="contador-regresivo" id="contadorRegresivo">10</div>
+      <div class="contador-label">segundos para notificar a la central</div>
+
+      <div class="barra-temporizador-contenedor">
+        <div id="barraTemporizador" class="barra-temporizador"></div>
+      </div>
+
+      <button class="btn-estoy-bien" onclick="SANA.cancelarAlerta()">
+        Estoy Bien — Cancelar Alerta
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

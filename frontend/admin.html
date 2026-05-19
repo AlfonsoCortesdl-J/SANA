@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SANA — Central de Mando</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════
+       VARIABLES Y RESET
+    ══════════════════════════════════════ */
+    :root {
+      --fondo: #050a14;
+      --panel: #080f20;
+      --card: #0c1528;
+      --card-alt: #0f1c32;
+      --acento: #00e5ff;
+      --verde: #00ff9d;
+      --rojo: #ff2d55;
+      --ambar: #ffb300;
+      --morado: #a855f7;
+      --texto: #d6eaf8;
+      --sutil: #4a7095;
+      --borde: rgba(0, 229, 255, 0.12);
+      --font: 'Sora', sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    /* Efecto de escáner horizontal animado en el fondo */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--acento), transparent);
+      animation: escaner 6s linear infinite;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    @keyframes escaner {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(100vh);
+        opacity: 0;
+      }
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 10% 50%, rgba(0, 229, 255, 0.05) 0%, transparent 60%),
+        radial-gradient(ellipse at 90% 20%, rgba(168, 85, 247, 0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ══════════════════════════════════════
+       LAYOUT PRINCIPAL
+    ══════════════════════════════════════ */
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════
+       TOPBAR
+    ══════════════════════════════════════ */
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--borde);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-icono {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--acento), var(--verde));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .topbar-nombre {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .topbar-nombre span {
+      color: var(--acento);
+    }
+
+    .topbar-subtitulo {
+      font-size: 11px;
+      color: var(--sutil);
+      font-family: var(--mono);
+    }
+
+    .topbar-derecha {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .reloj {
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--acento);
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .badge-estado {
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--mono);
+      border: 1px solid;
+      transition: all 0.4s;
+    }
+
+    .badge-normal {
+      background: rgba(0, 255, 157, 0.1);
+      border-color: var(--verde);
+      color: var(--verde);
+    }
+
+    .badge-emergencia {
+      background: rgba(255, 45, 85, 0.15);
+      border-color: var(--rojo);
+      color: var(--rojo);
+      animation: flash-badge 0.8s infinite;
+    }
+
+    .badge-desconectado {
+      background: rgba(255, 179, 0, 0.1);
+      border-color: var(--ambar);
+      color: var(--ambar);
+    }
+
+    .badge-ambulancia {
+      background: rgba(0, 229, 255, 0.1);
+      border-color: var(--acento);
+      color: var(--acento);
+    }
+
+    .badge-alerta {
+      background: rgba(255, 179, 0, 0.1);
+      border-color: var(--ambar);
+      color: var(--ambar);
+    }
+
+    @keyframes flash-badge {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       GRILLA DEL DASHBOARD
+    ══════════════════════════════════════ */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 320px 1fr 340px;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+      padding: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       CARDS COMUNES
+    ══════════════════════════════════════ */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .card-titulo {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--sutil);
+      font-family: var(--mono);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-titulo::before {
+      content: '';
+      width: 3px;
+      height: 14px;
+      background: var(--acento);
+      border-radius: 2px;
+    }
+
+    /* ══════════════════════════════════════
+       FICHA DEL PACIENTE
+    ══════════════════════════════════════ */
+    .ficha-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 13px;
+    }
+
+    .ficha-row:last-child {
+      border-bottom: none;
+    }
+
+    .ficha-label {
+      color: var(--sutil);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .ficha-valor {
+      color: var(--texto);
+      font-weight: 600;
+      text-align: right;
+      max-width: 180px;
+    }
+
+    .ficha-valor.sangre {
+      color: var(--rojo);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .ficha-valor.alergia {
+      color: var(--ambar);
+      font-size: 12px;
+    }
+
+    /* ══════════════════════════════════════
+       VITALES DEL SINIESTRO
+    ══════════════════════════════════════ */
+    .vitales-siniestro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .vital-siniestro-card {
+      background: var(--card-alt);
+      border: 1px solid rgba(255, 45, 85, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .vital-siniestro-val {
+      font-size: 32px;
+      font-weight: 800;
+      font-family: var(--mono);
+      color: var(--rojo);
+      line-height: 1;
+    }
+
+    .vital-siniestro-lbl {
+      font-size: 11px;
+      color: var(--sutil);
+      margin-top: 6px;
+      font-family: var(--mono);
+    }
+
+    .emergencia-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 45, 85, 0.1);
+      border: 1px solid rgba(255, 45, 85, 0.3);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--rojo);
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    /* ══════════════════════════════════════
+       BOTONES DE ACCIÓN CRÍTICA
+    ══════════════════════════════════════ */
+    .btn-accion {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid;
+      border-radius: 12px;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: transparent;
+      opacity: 0.4;
+    }
+
+    .btn-accion.btn-activo {
+      opacity: 1;
+    }
+
+    .btn-accion:disabled {
+      cursor: not-allowed;
+    }
+
+    .btn-confirmar {
+      border-color: var(--ambar);
+      color: var(--ambar);
+    }
+
+    .btn-confirmar.btn-activo:hover {
+      background: rgba(255, 179, 0, 0.1);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(255, 179, 0, 0.25);
+    }
+
+    .btn-despachar {
+      border-color: var(--rojo);
+      color: var(--rojo);
+    }
+
+    .btn-despachar.btn-activo {
+      animation: pulso-rojo 1.5s infinite;
+    }
+
+    .btn-despachar.btn-activo:hover {
+      background: rgba(255, 45, 85, 0.1);
+      transform: translateY(-1px);
+    }
+
+    @keyframes pulso-rojo {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 45, 85, 0);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(255, 45, 85, 0.15);
+      }
+    }
+
+    /* ══════════════════════════════════════
+       BARRA DE RUTA DE AMBULANCIA
+    ══════════════════════════════════════ */
+    .panel-ruta {
+      grid-column: 1 / -1;
+    }
+
+    .ruta-contenedor {
+      background: var(--card-alt);
+      border-radius: 12px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ruta-fondo {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 100px;
+      height: 14px;
+      position: relative;
+      overflow: visible;
+      margin: 24px 0 12px;
+    }
+
+    .barra-ruta {
+      height: 100%;
+      width: 0%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--acento), var(--verde));
+      transition: width 0.2s ease-out;
+      position: relative;
+    }
+
+    .barra-ruta::after {
+      content: '';
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--acento);
+    }
+
+    .icono-ambulancia {
+      position: absolute;
+      top: -20px;
+      font-size: 24px;
+      transition: left 0.2s ease-out;
+      left: -10px;
+      filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.8));
+    }
+
+    .ruta-etiquetas {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--sutil);
+      font-family: var(--mono);
+    }
+
+    #porcentajeRuta {
+      font-size: 28px;
+      font-weight: 800;
+      font-family: var(--mono);
+      color: var(--acento);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* ══════════════════════════════════════
+       PROTOCOLO VIAL
+    ══════════════════════════════════════ */
+    .protocolo-vial-card {
+      background: rgba(255, 179, 0, 0.05);
+      border: 1px solid rgba(255, 179, 0, 0.25);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .protocolo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .protocolo-badge {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ambar);
+      background: rgba(255, 179, 0, 0.1);
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+
+    .protocolo-estado.activo {
+      color: var(--verde);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .info-fila {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .info-fila span {
+      color: var(--sutil);
+    }
+
+    .info-fila strong {
+      color: var(--texto);
+    }
+
+    .alerta-mensaje-vial {
+      background: rgba(255, 45, 85, 0.08);
+      border-left: 3px solid var(--rojo);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--rojo);
+      font-weight: 600;
+      margin: 14px 0 10px;
+      line-height: 1.6;
+    }
+
+    .instruccion {
+      font-size: 12px;
+      color: var(--sutil);
+      padding: 4px 0;
+    }
+
+    /* ══════════════════════════════════════
+       PAYLOAD HOSPITAL
+    ══════════════════════════════════════ */
+    .hospital-payload-card {
+      background: rgba(0, 255, 157, 0.04);
+      border: 1px solid rgba(0, 255, 157, 0.2);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .payload-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .payload-icon {
+      font-size: 28px;
+    }
+
+    .payload-titulo {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .payload-subtitulo {
+      font-size: 12px;
+      color: var(--sutil);
+    }
+
+    .payload-badge {
+      margin-left: auto;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .payload-badge.confirmado {
+      background: rgba(0, 255, 157, 0.1);
+      color: var(--verde);
+      border: 1px solid var(--verde);
+    }
+
+    .payload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .payload-item label {
+      display: block;
+      font-size: 10px;
+      color: var(--sutil);
+      font-family: var(--mono);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .payload-item span {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .payload-item span.sangre {
+      color: var(--rojo);
+    }
+
+    .payload-item span.alerta-alergia {
+      color: var(--ambar);
+      font-size: 12px;
+    }
+
+    .payload-item span.prioridad-critica {
+      color: var(--rojo);
+      font-weight: 800;
+    }
+
+    .payload-json-preview {
+      background: var(--fondo);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--acento);
+    }
+
+    /* ══════════════════════════════════════
+       MÉTRICAS
+    ══════════════════════════════════════ */
+    .metrica-card {
+      background: var(--card-alt);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .metrica-valor {
+      font-size: 36px;
+      font-weight: 800;
+      font-family: var(--mono);
+      color: var(--verde);
+    }
+
+    .metrica-label {
+      font-size: 11px;
+      color: var(--sutil);
+      font-family: var(--mono);
+      margin-top: 4px;
+    }
+
+    /* ══════════════════════════════════════
+       NOTIFICACIONES
+    ══════════════════════════════════════ */
+    .notificacion {
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      transition: opacity 0.4s;
+      max-width: 340px;
+    }
+
+    .notificacion-exito {
+      background: rgba(0, 255, 157, 0.12);
+      border: 1px solid var(--verde);
+      color: var(--verde);
+    }
+
+    .notificacion-error {
+      background: rgba(255, 45, 85, 0.12);
+      border: 1px solid var(--rojo);
+      color: var(--rojo);
+    }
+
+    .notificacion-info {
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid var(--acento);
+      color: var(--acento);
+    }
+
+    /* ══════════════════════════════════════
+       UTILIDADES
+    ══════════════════════════════════════ */
+    .oculto {
+      display: none !important;
+    }
+
+    .col-span-all {
+      grid-column: 1 / -1;
+    }
+
+    .timestamp-text {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--sutil);
+      margin-top: 8px;
+    }
+
+    .sin-datos {
+      font-size: 13px;
+      color: var(--sutil);
+      text-align: center;
+      padding: 20px;
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="layout">
+
+    <!-- ═══════════════ TOPBAR ═══════════════ -->
+    <header class="topbar">
+      <div class="topbar-logo">
+        <div class="topbar-icono">🚑</div>
+        <div>
+          <div class="topbar-nombre">S<span>A</span>NA — Central de Mando</div>
+          <div class="topbar-subtitulo">Sistema de Despacho y Monitoreo Crítico · v1.0</div>
+        </div>
+      </div>
+      <div class="topbar-derecha">
+        <div id="badgeEstado" class="badge-estado badge-normal">✅ Normal</div>
+        <div class="reloj" id="reloj">00:00:00</div>
+      </div>
+    </header>
+
+    <!-- ═══════════════ DASHBOARD GRID ═══════════════ -->
+    <main class="dashboard">
+
+      <!-- COL 1: Ficha del paciente -->
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-titulo">Ficha del Paciente Activo</div>
+          <div id="sinPaciente" class="sin-datos">Sin sesión activa</div>
+          <div id="fichaPaciente">
+            <div class="ficha-row">
+              <span class="ficha-label">Nombre</span>
+              <span id="adminNombre" class="ficha-valor">—</span>
+            </div>
+            <div class="ficha-row">
+              <span class="ficha-label">Edad</span>
+              <span id="adminEdad" class="ficha-valor">—</span>
+            </div>
+            <div class="ficha-row">
+              <span class="ficha-label">Tipo Sangre</span>
+              <span id="adminSangre" class="ficha-valor sangre">—</span>
+            </div>
+            <div class="ficha-row">
+              <span class="ficha-label">Alergias</span>
+              <span id="adminAlergias" class="ficha-valor alergia">—</span>
+            </div>
+            <div class="ficha-row">
+              <span class="ficha-label">Dirección</span>
+              <span id="adminDireccion" class="ficha-valor" style="font-size:12px;">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Métricas del sistema -->
+        <div class="card">
+          <div class="card-titulo">Optimización del Sistema</div>
+          <div class="metrica-card">
+            <div id="adminFalsosPositivos" class="metrica-valor">0</div>
+            <div class="metrica-label">Falsos Positivos Mitigados</div>
+          </div>
+          <p
+            style="font-size:11px;color:var(--sutil);text-align:center;margin-top:12px;line-height:1.6;font-family:var(--mono);">
+            Alertas descartadas por el paciente antes de escalar a la central. Reducen despachos innecesarios.
+          </p>
+        </div>
+      </div>
+
+      <!-- COL 2: Emergencia y controles -->
+      <div>
+
+        <!-- Vitales del siniestro -->
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-titulo">Signos Vitales del Siniestro</div>
+          <div id="panelSinEmergencia" class="sin-datos">Sin evento activo. Esperando telemetría...</div>
+          <div id="panelConEmergencia" class="oculto">
+            <div id="emergenciaBadge" class="emergencia-badge">
+              <span id="adminTipoEmergencia">—</span>
+            </div>
+            <div class="vitales-siniestro-grid">
+              <div class="vital-siniestro-card">
+                <div id="adminBPM" class="vital-siniestro-val">—</div>
+                <div class="vital-siniestro-lbl">BPM Registrado</div>
+              </div>
+              <div class="vital-siniestro-card">
+                <div id="adminG" class="vital-siniestro-val">—</div>
+                <div class="vital-siniestro-lbl">G-Force Pico</div>
+              </div>
+            </div>
+            <div id="adminTimestampVitales" class="timestamp-text">—</div>
+          </div>
+        </div>
+
+        <!-- Botones de control crítico -->
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-titulo">Panel de Control Médico</div>
+          <button id="btnConfirmarEmergencia" class="btn-accion btn-confirmar" disabled
+            onclick="SANA.confirmarEmergencia()">
+            Confirmar Emergencia Real
+          </button>
+          <button id="btnDespacharAmbulancia" class="btn-accion btn-despachar" disabled
+            onclick="SANA.despacharAmbulancia()">
+            Autorizar Salida de Ambulancia
+          </button>
+          <p style="font-size:11px;color:var(--sutil);line-height:1.6;font-family:var(--mono);">
+            El despacho activa el Protocolo Vial SANA-V y transmite el expediente al hospital receptor automáticamente.
+          </p>
+        </div>
+
+        <!-- Ruta de la ambulancia -->
+        <div id="panelRutaAmbulancia" class="card oculto">
+          <div class="card-titulo">Unidad SANA-01 — Trayecto en Vivo</div>
+          <div class="ruta-contenedor">
+            <div class="ruta-fondo">
+              <div id="barraRutaAmbulancia" class="barra-ruta"></div>
+              <div id="iconoAmbulancia" class="icono-ambulancia">🚑</div>
+            </div>
+            <div class="ruta-etiquetas">
+              <span> Hospital Central</span>
+              <span> Paciente</span>
+            </div>
+            <div id="porcentajeRuta">0%</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- COL 3: Protocolo vial + Pre-ingreso hospitalario -->
+      <div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-titulo">Protocolo Vial SANA-V</div>
+          <div id="contenedorProtocoloVial" class="oculto"></div>
+          <div id="sinProtocoloVial" class="sin-datos">El protocolo se activará al despachar la unidad.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-titulo">Pre-Alistamiento Hospitalario</div>
+          <div id="contenedorPayloadHospital" class="oculto"></div>
+          <div id="sinPayloadHospital" class="sin-datos">El expediente se transmitirá automáticamente al autorizar el
+            despacho.</div>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div><!-- /layout -->
+
+  <script src="app.js"></script>
+  <script>
+    // ─────────────────────────────────────────────
+    // LÓGICA ESPECÍFICA DEL PANEL ADMIN
+    // ─────────────────────────────────────────────
+
+    /** Actualiza el reloj en tiempo real en la topbar */
+    function actualizarReloj() {
+      const ahora = new Date();
+      const h = String(ahora.getHours()).padStart(2, "0");
+      const m = String(ahora.getMinutes()).padStart(2, "0");
+      const s = String(ahora.getSeconds()).padStart(2, "0");
+      document.getElementById("reloj").textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(actualizarReloj, 1000);
+    actualizarReloj();
+
+    /**
+     * Override del renderizador de estado para el panel admin.
+     * Muestra/oculta paneles según si hay emergencia activa.
+     */
+    const _renderOriginal = window.SANA ? null : null;
+
+    // Extender renderizarEstadoAdmin para manejar paneles ocultos/visibles
+    const _renderBase = window.renderizarEstadoAdmin;
+
+    function renderizarEstadoAdmin(estado) {
+      // Llamar función base de app.js (inyectada al cargar)
+      if (typeof _renderBase === "function") _renderBase(estado);
+
+      // Mostrar/ocultar panel de vitales del siniestro
+      const panelSin = document.getElementById("panelSinEmergencia");
+      const panelCon = document.getElementById("panelConEmergencia");
+
+      if (estado.emergencia?.activa) {
+        panelSin?.classList.add("oculto");
+        panelCon?.classList.remove("oculto");
+      } else {
+        panelSin?.classList.remove("oculto");
+        panelCon?.classList.add("oculto");
+      }
+
+      // Mostrar/ocultar el protocolo vial
+      if (estado.protocolo_vial) {
+        document.getElementById("sinProtocoloVial")?.classList.add("oculto");
+      }
+
+      // Mostrar/ocultar pre-ingreso hospitalario
+      if (estado.emergencia?.ambulancia_despachada) {
+        document.getElementById("sinPayloadHospital")?.classList.add("oculto");
+      }
+    }
+
+    // Sobrescribir la función global para que el admin use la versión extendida
+    // app.js la llama internamente, así que aquí la reemplazamos en el scope global
+    window.renderizarEstadoAdmin = renderizarEstadoAdmin;
+
+    // ── Iniciar polling al cargar la página del admin ──
+    document.addEventListener("DOMContentLoaded", () => {
+      SANA.iniciarPolling();
+    });
+  </script>
+</body>
+
+</html>
